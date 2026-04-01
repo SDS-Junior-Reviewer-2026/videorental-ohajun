@@ -4,16 +4,27 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-
 public class CustomerTest {
     public static final String NAME = "NAME_NOT_IMPORTANT";
     public static final String TITLE = "TITLE_NOT_IMPORTANT";
     Customer customer = new Customer(NAME);
 
-    private static Rental createRentalFor(int daysRented, int priceCode) {
-        Movie movie = new Movie(TITLE, priceCode);
-        Rental rental = new Rental(movie, daysRented);
-        return rental;
+    private Rental createRentalFor(int daysRented, int priceCode) {
+        Movie movie = getMovie(priceCode);
+        return new Rental(movie, daysRented);
+    }
+
+    private Movie getMovie(int priceCode) {
+        switch (priceCode){
+            case Movie.REGULAR:
+                return new RegularMovie(TITLE);
+            case Movie.NEW_RELEASE:
+                return new NewReleaseMovie(TITLE);
+            case Movie.CHILDRENS:
+                return new ChildrenMovie(TITLE);
+            default :
+                return null;
+        }
     }
 
     @Test
@@ -110,7 +121,7 @@ public class CustomerTest {
 
     @Test
     public void statementForSetPriceCode() {
-        Movie movie = new Movie(TITLE, Movie.REGULAR);
+        Movie movie = new RegularMovie(TITLE);
         movie.setPriceCode(Movie.NEW_RELEASE);
         Rental rental = new Rental(movie, 2);
         customer.addRental(rental);
